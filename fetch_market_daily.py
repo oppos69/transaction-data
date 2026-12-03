@@ -1,5 +1,4 @@
 """每日市场概况数据获取 — akshare(同花顺行业板块) + baostock指数成交额 + QMT平均股价"""
-import akshare as ak
 import pandas as pd
 import sys
 from datetime import date
@@ -40,7 +39,8 @@ def load_avg_price(trade_date: str) -> dict:
 
 def fetch_industry_stats() -> pd.DataFrame:
     """从akshare获取同花顺行业板块汇总数据（含涨跌家数、成交额）"""
-    df = ak.stock_board_industry_summary_ths()
+    from ak_compat import akfun
+    df = akfun("stock_board_industry_summary_ths")()
     df.columns = ["排名", "板块", "涨跌幅%", "总成交量(亿手)", "总成交额(亿)", "净流入",
                    "上涨家数", "下跌家数", "均价", "领涨股", "领涨股-最新价", "领涨股-涨跌幅%"]
     df["涨跌幅%"] = pd.to_numeric(df["涨跌幅%"], errors="coerce")

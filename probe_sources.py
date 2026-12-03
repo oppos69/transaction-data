@@ -161,42 +161,44 @@ def probe_lixinger():
 
 
 # ── akshare 封装接口（延迟 import，避免 akshare 安装失败拖垮整个探针）──
-
-def _ak():
-    import akshare as ak
-    return ak
-
+# 接口名一律经 ak_compat.akfun 解析：akshare 1.20.45/1.20.46 集中改过名，
+# 直接写 ak.stock_zh_a_spot 之类会在新版本上抛 AttributeError，探针会误报「源不可达」。
 
 def probe_ak_ths_industry():
-    df = _ak().stock_board_industry_summary_ths()
+    from ak_compat import akfun
+    df = akfun("stock_board_industry_summary_ths")()
     if df is None or df.empty:
         raise RuntimeError("返回空表")
     return f"{len(df)} 个行业板块"
 
 
 def probe_ak_sina_spot():
-    df = _ak().stock_zh_a_spot()
+    from ak_compat import akfun
+    df = akfun("stock_zh_a_spot")()
     if df is None or df.empty:
         raise RuntimeError("返回空表")
     return f"{len(df)} 只个股"
 
 
 def probe_ak_index_daily():
-    df = _ak().stock_zh_index_daily(symbol="sh000300")
+    from ak_compat import akfun
+    df = akfun("stock_zh_index_daily")(symbol="sh000300")
     if df is None or df.empty:
         raise RuntimeError("返回空表")
     return f"{len(df)} 行，最新 {str(df['date'].iloc[-1])[:10]}"
 
 
 def probe_ak_zt_pool():
-    df = _ak().stock_zt_pool_em(date=time.strftime("%Y%m%d"))
+    from ak_compat import akfun
+    df = akfun("stock_zt_pool_em")(date=time.strftime("%Y%m%d"))
     if df is None or df.empty:
         raise RuntimeError("返回空表")
     return f"{len(df)} 只涨停"
 
 
 def probe_ak_legulegu():
-    df = _ak().stock_market_pe_lg(symbol="创业板")
+    from ak_compat import akfun
+    df = akfun("stock_market_pe_lg")(symbol="创业板")
     if df is None or df.empty:
         raise RuntimeError("返回空表")
     return f"{len(df)} 行"

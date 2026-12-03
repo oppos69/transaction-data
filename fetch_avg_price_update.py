@@ -29,7 +29,6 @@
 """
 import sys
 import time
-import akshare as ak
 import pandas as pd
 from pathlib import Path
 
@@ -55,7 +54,8 @@ def _from_sina():
 
 
 def _from_eastmoney():
-    df = ak.stock_zh_a_spot_em()
+    from ak_compat import akfun
+    df = akfun("stock_zh_a_spot_em")()
     a, m, n = _stats_from(df["最新价"])
     return a, m, n, "eastmoney"
 

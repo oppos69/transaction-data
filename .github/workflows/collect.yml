@@ -37,9 +37,20 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
+      # 早失败、早报错：akshare 改名会让 5 个采集脚本里有一半直接 AttributeError。
+      # 这一步用「接口名兼容层」把当前安装版本能解析出哪些接口打印到日志，
+      # 有缺失就立刻红在这里，而不是等 20 秒后在采集步骤里抛出难懂的栈。
+      - name: 校验 akshare 接口（改名自检）
+        run: python ak_compat.py
+
       # 刷新入库的完整交易日历（sina 源，境外可达、无 baostock 阻塞风险）。
       # 保证 trade_calendar.guard() 有「今天 + 未来年度」的排期可用 → 能准确跳过周末/节假日、不产幻影行。
+      #
+      # continue-on-error：这一步是**辅助**（日历文件已在仓库里、且 guard 有 baostock
+      # 与 hs300 两级兜底），它一挂就整条 pipeline 停摆的代价太大 ——
+      # 2026-11-14 起连续 18 天采集失败正是「日历失败 → 后续步骤全跳过」造成的。
       - name: 刷新交易日历
+        continue-on-error: true
         run: python _refresh_calendar.py
 
       - name: 采集快照数据

@@ -14,7 +14,6 @@
   python fetch_money_effect.py --backfill     # 回填所有历史日期（一次约2-3分钟）
   python fetch_money_effect.py --backfill-avg-price   # 仅回填平均股价涨跌幅（sina优先/QMT回退，秒级）
 """
-import akshare as ak
 import pandas as pd
 import sys
 import time
@@ -111,7 +110,8 @@ def fetch_sina_spot_stats() -> dict:
     该口径与通达信 880003 平均股价指数一致（两者实测同一量级：2026-09-14
     快照均值 27.58 vs 880003 四日前 28.35），故被 fetch_avg_price_update.py 复用。
     """
-    df = ak.stock_zh_a_spot()
+    from ak_compat import akfun
+    df = akfun("stock_zh_a_spot")()   # 1.20.46 起改名 stock_zh_a_spot_sina
     s = pd.to_numeric(df["涨跌幅"], errors="coerce").dropna()
     p = pd.to_numeric(df["最新价"], errors="coerce")
     p = p[p > 0].dropna()  # 剔除停牌/无报价
@@ -139,13 +139,14 @@ def fetch_limit_counts(date_compact: str) -> tuple:
     几乎不可能同时0涨停0跌停）。
     """
     zt = dt = None
+    from ak_compat import akfun
     try:
-        zt = len(ak.stock_zt_pool_em(date=date_compact))
+        zt = len(akfun("stock_zt_pool_em")(date=date_compact))
     except Exception as e:
         print(f"  [!] 涨停池失败: {e}")
     time.sleep(0.5)
     try:
-        dt = len(ak.stock_zt_pool_dtgc_em(date=date_compact))
+        dt = len(akfun("stock_zt_pool_dtgc_em")(date=date_compact))
     except Exception as e:
         print(f"  [!] 跌停池失败: {e}")
     if zt == 0 and not dt:

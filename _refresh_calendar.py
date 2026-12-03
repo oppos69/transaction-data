@@ -18,8 +18,11 @@ except (AttributeError, OSError):
 
 
 def main():
-    import akshare as ak
-    df = ak.tool_trade_date_hist_sina()
+    # 接口名兼容层：akshare 1.20.45 起把 tool_trade_date_hist_sina 改名为
+    # calendar_trade_date_hist_sina（旧名变成抛异常的桩）。直接用旧名会让本脚本
+    # 非 0 退出、拖挂整个采集 workflow —— 2026-11-14 起连续 18 天失败就是这么来的。
+    from ak_compat import akfun
+    df = akfun("tool_trade_date_hist_sina")()
     df["date"] = df["trade_date"].astype(str)
     df[["date"]].to_csv("trade_dates.csv", index=False, encoding="utf-8-sig")
     print(f"交易日历已刷新：{len(df)} 行，{df['date'].iloc[0]} → {df['date'].iloc[-1]}")

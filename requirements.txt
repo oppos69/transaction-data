@@ -1,7 +1,19 @@
 # 快照型数据采集 —— 依赖（runner 精简版，无 QMT/绘图）
 # 安装:  pip install -r requirements.txt
 
-akshare>=1.18.60    # 行业板块/涨停池/盘面、sina 全A快照、交易日历
+# akshare 必须**钉死**上界。它 2026-11-14 单日连发 1.20.45~1.20.63，
+# 期间把 tool_trade_date_hist_sina→calendar_trade_date_hist_sina、
+# stock_zh_a_spot→stock_zh_a_spot_sina 双双改名，旧名变成抛异常的桩。
+# 原先只写 `>=1.18.60`（无上界），runner 每次装到最新版 → 2026-11-14 起
+# 连续 18 天采集 job 全部 exit 1、数据零入库。改代码适配后仍钉上界，
+# 让「升级」变成需要**人工确认**的动作，而不是哪天自己炸。
+#
+# 升级步骤（必须先在本地跑通）：
+#   1) pip install "akshare==<新版本>"
+#   2) python ak_compat.py            # 接口名自检，有 MISSING 就先改 _RENAMES
+#   3) python collect_snapshots.py    # 端到端冒烟
+#   4) 更新下面这行的上界后再提交
+akshare>=1.20.46,<1.21      # 含改名后的新接口名；ak_compat 兼容旧名
 pandas>=2.3.3
 numpy>=2.3.5
 requests>=2.32.5    # 强势股题材、探针

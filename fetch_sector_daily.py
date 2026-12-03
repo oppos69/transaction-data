@@ -1,5 +1,4 @@
 """每日板块数据获取 — 行业板块(同花顺) + 概念板块(东方财富)"""
-import akshare as ak
 import requests
 import pandas as pd
 import sys
@@ -12,7 +11,8 @@ DATA_DIR = Path("每日分析")
 
 def fetch_industry() -> pd.DataFrame:
     """同花顺90行业板块涨跌幅排名"""
-    df = ak.stock_board_industry_summary_ths()
+    from ak_compat import akfun
+    df = akfun("stock_board_industry_summary_ths")()
     df.columns = ["排名", "板块", "涨跌幅%", "总成交量(亿手)", "总成交额(亿)", "净流入",
                    "上涨家数", "下跌家数", "均价", "领涨股", "领涨股-最新价", "领涨股-涨跌幅%"]
     df = df.drop(columns=["总成交量(亿手)"])
